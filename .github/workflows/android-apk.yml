@@ -85,7 +85,7 @@ jobs:
         id: apk
         shell: bash
         run: |
-          APK="$(find android/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          APK="$(find android/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -path '*/release/*.apk' | head -n 1)"
           if [ -z "$APK" ]; then
             echo "No APK was produced." >&2
             find android/src-tauri/gen/android/app/build/outputs -maxdepth 5 -type f -print || true
