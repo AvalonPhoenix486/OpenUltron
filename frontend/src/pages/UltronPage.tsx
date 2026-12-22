@@ -994,7 +994,7 @@ export function UltronPage() {
       // Low-memory Android phones stay cloud-only, even if Gemma was downloaded earlier.
       const alone = isSynced()
         ? []
-        : phoneRoutes(loadLink(), pcKeys(), messages, phoneBrain?.state === 'ready' && !phoneBrain.lowMemory, { temperature: body.temperature, max_tokens: body.max_tokens });
+        : phoneRoutes(loadLink(), pcKeys(), messages, image, phoneBrain?.state === 'ready' && !phoneBrain.lowMemory, { temperature: body.temperature, max_tokens: body.max_tokens });
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
         historyRef.current.pop();
