@@ -188,7 +188,7 @@ function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; gemma: Ge
       <h2>Gemma on this phone</h2>
       <p>Google’s free AI runs inside your phone. It answers and sees pictures without internet, and nothing you say leaves the phone. Cloud keys are smarter and easier on the battery.</p>
       {gemma?.lowMemory && s !== 'ready' && <p className="pu-warn">This phone has less than 6 GB of memory, so Gemma may be very slow or close by itself. A free key works better here.</p>}
-      {(s === 'none' || s === 'failed') && (
+      {(s === 'none' || s === 'failed') && !gemma?.lowMemory && (
         <>
           {s === 'failed' && !note && <p role="status">The download didn’t finish. Try again.</p>}
           <button className="jv-reset jv-go" onClick={get}>Download (2.5 GB, on Wi‑Fi)</button>
@@ -202,12 +202,17 @@ function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; gemma: Ge
           </p>
         </>
       )}
+      {(s === 'none' || s === 'failed') && gemma?.lowMemory && <p className="pu-warn">Gemma download is disabled on this phone because it has less than 6 GB of memory. Set up a cloud AI key instead.</p>}
       {s === 'ready' && (
         <>
-          <label className="pu-check">
-            <input type="checkbox" checked={link.gemmaFirst} onChange={(e) => onSave({ ...link, gemmaFirst: e.target.checked })} />
-            <span><b>Always use Gemma first</b><small>Off: Gemma steps in when there is no internet or no key.</small></span>
-          </label>
+          {gemma?.lowMemory ? (
+            <p className="pu-warn">Gemma is installed, but Ultron will not run it on this phone because memory is below the 6 GB recommendation. You can remove it to free 2.5 GB.</p>
+          ) : (
+            <label className="pu-check">
+              <input type="checkbox" checked={link.gemmaFirst} onChange={(e) => onSave({ ...link, gemmaFirst: e.target.checked })} />
+              <span><b>Always use Gemma first</b><small>Off: Gemma steps in when there is no internet or no key.</small></span>
+            </label>
+          )}
           <button className="jv-reset jv-go" onClick={onDone}>Done</button>
         </>
       )}
