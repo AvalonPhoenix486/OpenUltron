@@ -26,7 +26,7 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
     return () => clearInterval(id);
   }, []);
   const clouds = cloudNames(link);
-  const ready = clouds.length > 0 || gemma?.state === 'ready';
+  const ready = clouds.length > 0 || (gemma?.state === 'ready' && !gemma.lowMemory);
   return (
     <div className="pu" role="dialog" aria-modal="true" aria-label="Set up Ultron">
       <header>
@@ -47,7 +47,7 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
           </button>
           <button className="pu-way" onClick={() => setStep('gemma')}>
             {gemma?.state === 'ready' ? <Check size={26} aria-hidden /> : <Smartphone size={26} aria-hidden />}
-            <span><b>On this phone</b><small>{gemma?.state === 'ready' ? 'Ready: Google Gemma' : 'Google Gemma. No key, private, works offline. 2.5 GB.'}</small></span>
+            <span><b>On this phone</b><small>{gemma?.lowMemory ? gemma.state === 'ready' ? 'Installed but disabled: this phone has limited memory.' : 'Not recommended on this phone. Cloud AI works better here.' : gemma?.state === 'ready' ? 'Ready: Google Gemma' : 'Google Gemma. No key, private, works offline. 2.5 GB.'}</small></span>
           </button>
           <button className={ready ? 'jv-reset jv-go' : 'jv-reset'} onClick={p.onClose}>{ready ? 'Done' : 'Later'}</button>
         </>
@@ -187,11 +187,11 @@ function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; gemma: Ge
     <>
       <h2>Gemma on this phone</h2>
       <p>Google’s free AI runs inside your phone. It answers and sees pictures without internet, and nothing you say leaves the phone. Cloud keys are smarter and easier on the battery.</p>
-      {gemma?.lowMemory && s !== 'ready' && <p className="pu-warn">This phone has less than 6 GB of memory, so Gemma may be very slow or close by itself. A free key works better here.</p>}
+      {gemma?.lowMemory && <p className="pu-warn">This phone reports less than 6 GB of physical memory. To keep Ultron responsive, this build uses cloud AI instead of running Gemma locally. You can remove an already downloaded model below.</p>}
       {(s === 'none' || s === 'failed') && (
         <>
           {s === 'failed' && !note && <p role="status">The download didn’t finish. Try again.</p>}
-          <button className="jv-reset jv-go" onClick={get}>Download (2.5 GB, on Wi‑Fi)</button>
+          <button className="jv-reset jv-go" disabled={!!gemma?.lowMemory} onClick={get}>{gemma?.lowMemory ? 'Unavailable on this phone' : 'Download (2.5 GB, on Wi‑Fi)'}</button>
         </>
       )}
       {(s === 'loading' || s === 'waiting' || s === 'checking') && (
@@ -204,10 +204,10 @@ function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; gemma: Ge
       )}
       {s === 'ready' && (
         <>
-          <label className="pu-check">
+          {gemma?.lowMemory ? <p className="pu-warn">Gemma is installed, but this phone will not run it because available physical memory is below the recommended level.</p> : <label className="pu-check">
             <input type="checkbox" checked={link.gemmaFirst} onChange={(e) => onSave({ ...link, gemmaFirst: e.target.checked })} />
             <span><b>Always use Gemma first</b><small>Off: Gemma steps in when there is no internet or no key.</small></span>
-          </label>
+          </label>}
           <button className="jv-reset jv-go" onClick={onDone}>Done</button>
         </>
       )}
