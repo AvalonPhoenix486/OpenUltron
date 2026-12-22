@@ -990,9 +990,12 @@ export function UltronPage() {
               ['/v1/chat/completions', { ...body, model: LOCAL_MODEL }, authHeaders()],
             ];
 
+      const gemma = isSynced() ? null : await gemmaState();
+      // Gemma needs at least 6 GB of memory; do not make it a fallback on low-memory phones.
+      const localGemmaReady = gemma?.state === 'ready' && !gemma.lowMemory;
       const alone = isSynced()
         ? []
-        : phoneRoutes(loadLink(), pcKeys(), messages, image, (await gemmaState()).state === 'ready', { temperature: body.temperature, max_tokens: body.max_tokens });
+        : phoneRoutes(loadLink(), pcKeys(), messages, image, localGemmaReady, { temperature: body.temperature, max_tokens: body.max_tokens });
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
         historyRef.current.pop();
